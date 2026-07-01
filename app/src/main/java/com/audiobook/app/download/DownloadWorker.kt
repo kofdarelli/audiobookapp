@@ -80,7 +80,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) :
                     author = info.uploader ?: "",
                     filePath = audioFile.absolutePath,
                     thumbnailUrl = info.thumbnail,
-                    durationMs = info.duration * 1000L,
+                    durationMs = info.duration.toLong() * 1000L,
                     addedAt = System.currentTimeMillis(),
                     sourceUrl = url,
                 )

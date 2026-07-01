@@ -51,7 +51,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun download(url: String) {
-        Downloads.enqueue(getApplication(), url)
+        Downloads.enqueue(app, url)
     }
 
     fun dismissDownload(id: String) {
