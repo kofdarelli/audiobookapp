@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Audiobooks</string>
+    <string name="channel_downloads">Downloads</string>
+    <string name="add_from_youtube">Add from YouTube</string>
+    <string name="url_hint">Paste a YouTube link…</string>
+    <string name="download">Download</string>
+    <string name="download_preparing">Preparing download…</string>
+    <string name="download_notification_title">Downloading audiobook</string>
+    <string name="download_failed">Download failed: %1$s</string>
+    <string name="library_empty">Your library is empty. Paste a YouTube link above to download your first audiobook.</string>
+    <string name="finished">Finished</string>
+    <string name="delete_title">Delete audiobook?</string>
+    <string name="delete_message">"%1$s" and its audio file will be removed from this device.</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="back">Back</string>
+    <string name="play_pause">Play or pause</string>
+    <string name="skip_back">Skip back 10 seconds</string>
+    <string name="skip_forward">Skip forward 30 seconds</string>
+    <string name="playback_speed">Playback speed</string>
+    <string name="speed_value">%1$sx</string>
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="turn_off">Turn off</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="share_hint">Download started — it will appear in your library shortly.</string>
+</resources>
