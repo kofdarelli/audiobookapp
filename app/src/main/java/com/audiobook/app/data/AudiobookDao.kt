@@ -21,6 +21,33 @@ interface AudiobookDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(audiobook: Audiobook)
 
+    /**
+     * Refresh the downloaded-file metadata of a book that already exists, leaving
+     * positionMs / playbackSpeed / isFinished alone. Re-downloading a book whose
+     * file went missing must not throw away how far the listener already got.
+     */
+    @Query(
+        """
+        UPDATE audiobooks SET
+            title = :title,
+            author = :author,
+            filePath = :filePath,
+            thumbnailUrl = :thumbnailUrl,
+            durationMs = CASE WHEN :durationMs > 0 THEN :durationMs ELSE durationMs END,
+            sourceUrl = :sourceUrl
+        WHERE id = :id
+        """
+    )
+    suspend fun updateDownload(
+        id: String,
+        title: String,
+        author: String,
+        filePath: String,
+        thumbnailUrl: String?,
+        durationMs: Long,
+        sourceUrl: String,
+    )
+
     @Query(
         """
         UPDATE audiobooks SET

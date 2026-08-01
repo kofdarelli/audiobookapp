@@ -22,8 +22,12 @@ class AudiobookApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannels()
-        // Warm up the bundled yt-dlp/python runtime so the first download is fast.
-        applicationScope.launch { runCatching { YtDlpInitializer.ensureInitialized(this@AudiobookApplication) } }
+        // Warm up the bundled yt-dlp/python runtime so the first download is fast, and
+        // refresh yt-dlp itself (throttled to once a day) — the copy shipped inside the
+        // library stops working whenever YouTube changes its player format.
+        applicationScope.launch {
+            runCatching { YtDlpInitializer.updateYtDlp(this@AudiobookApplication) }
+        }
     }
 
     private fun createNotificationChannels() {

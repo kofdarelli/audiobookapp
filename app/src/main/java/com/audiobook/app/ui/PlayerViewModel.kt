@@ -9,6 +9,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
@@ -34,6 +35,8 @@ data class PlayerUiState(
     val durationMs: Long = 0L,
     val speed: Float = 1f,
     val sleepTimerEndAt: Long = 0L,
+    /** Set when the file cannot be loaded or decoded; shown on the player screen. */
+    val errorMessage: String? = null,
 )
 
 class PlayerViewModel(application: Application, savedStateHandle: SavedStateHandle) :
@@ -73,6 +76,10 @@ class PlayerViewModel(application: Application, savedStateHandle: SavedStateHand
                 positionMs = controller.currentPosition.coerceAtLeast(0L),
                 durationMs = if (controller.duration > 0) controller.duration else stored?.durationMs ?: 0L,
                 speed = controller.playbackParameters.speed,
+                // Without this a failed load just leaves a play button that does
+                // nothing, with no indication of why.
+                errorMessage = controller.playerError?.let(::describe)
+                    ?: _uiState.value.errorMessage,
             )
         } else {
             _uiState.value.copy(
@@ -90,11 +97,25 @@ class PlayerViewModel(application: Application, savedStateHandle: SavedStateHand
         val controller = controller ?: return
         val book = book.value ?: return
 
+        // Checked up front so a missing file reports itself instead of surfacing as
+        // an inert play button. The file lives in app-private external storage, so
+        // it disappears if storage is unmounted or the app's data was cleared.
+        val file = File(book.filePath)
+        if (!file.isFile || file.length() == 0L) {
+            _uiState.value = _uiState.value.copy(
+                errorMessage = "The audio file for this book is missing. Download it again."
+            )
+            return
+        }
+
         if (controller.currentMediaItem?.mediaId == bookId) {
             if (controller.isPlaying) controller.pause() else {
-                if (controller.playbackState == Player.STATE_IDLE) controller.prepare()
+                if (controller.playbackState == Player.STATE_IDLE || controller.playerError != null) {
+                    controller.prepare()
+                }
                 if (controller.playbackState == Player.STATE_ENDED) controller.seekTo(0)
                 controller.play()
+                _uiState.value = _uiState.value.copy(errorMessage = null)
             }
             return
         }
@@ -115,10 +136,28 @@ class PlayerViewModel(application: Application, savedStateHandle: SavedStateHand
             )
             .build()
 
+        _uiState.value = _uiState.value.copy(errorMessage = null)
         controller.setMediaItem(mediaItem, startPosition)
         controller.prepare()
         controller.play()
         refreshState()
+    }
+
+    /** Turn an ExoPlayer failure into something a listener can act on. */
+    private fun describe(error: PlaybackException): String = when (error.errorCode) {
+        PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND,
+        PlaybackException.ERROR_CODE_FAILED_RUNTIME_CHECK ->
+            "The audio file for this book is missing. Download it again."
+
+        PlaybackException.ERROR_CODE_DECODING_FAILED,
+        PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+        PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+        PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED,
+        PlaybackException.ERROR_CODE_IO_UNSPECIFIED ->
+            "This file could not be played — the download is probably incomplete or " +
+                "corrupted. Delete the book and download it again."
+
+        else -> "Playback failed (${error.errorCodeName})."
     }
 
     fun seekTo(positionMs: Long) {
