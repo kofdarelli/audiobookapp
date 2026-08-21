@@ -1,5 +1,6 @@
 package com.audiobook.app.playback
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import androidx.media3.common.AudioAttributes
@@ -29,6 +30,9 @@ import kotlinx.coroutines.launch
  * notification, and persists the playback position and speed to the database
  * so every book resumes exactly where the listener left off.
  */
+// Media3 1.5 marks these builder/session APIs unstable; keep the opt-in local so
+// the marker does not leak onto every caller of this Android service.
+@SuppressLint("UnsafeOptInUsageError")
 class PlaybackService : MediaSessionService() {
 
     private var mediaSession: MediaSession? = null

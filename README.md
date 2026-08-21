@@ -1,7 +1,7 @@
-# Audiobooks — YouTube audiobook player for Android
+# Audiobooks — audio downloader and player for Android
 
-Paste a YouTube link (or share it straight from the YouTube app) and the app
-downloads the audio track to your device and adds it to your audiobook library.
+Paste a supported media link (or share it from another app) and Audiobooks
+downloads the audio track to your device and adds it to your local library.
 
 ## Features
 
@@ -21,6 +21,13 @@ downloads the audio track to your device and adds it to your audiobook library.
 - **Share-to-download** — share a video from the YouTube app to start a download.
 - Library with cover art, progress bars, time remaining, and finished markers.
 
+## Download
+
+Install the latest APK from [GitHub Releases](https://github.com/kofdarelli/audiobookapp/releases/latest).
+Because the app is distributed outside an app store, Android may ask you to
+allow installation from your browser or file manager. Verify the SHA-256 digest
+shown in the release notes before installing.
+
 ## Building
 
 Requires JDK 17+ and the Android SDK (compileSdk 35).
@@ -30,8 +37,10 @@ Requires JDK 17+ and the Android SDK (compileSdk 35).
 # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Or push to GitHub — the **Build APK** workflow compiles the project and
-uploads the debug APK as a downloadable artifact on every push.
+Release builds require a local `keystore.properties` file containing
+`storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. Keystores and
+credentials are ignored by Git. The **Build APK** workflow compiles a debug APK
+as a CI artifact on every push; official release APKs are separately signed.
 
 ## Architecture
 
@@ -49,8 +58,22 @@ Key classes:
 - `data/Audiobook` — one row per book: file path, duration, **positionMs**, playback speed, finished flag.
 - `ui/LibraryScreen`, `ui/PlayerScreen` — the two screens.
 
-## Note
+## Legal and privacy
 
-Downloading YouTube content may violate YouTube's Terms of Service; use for
-content you have the right to download (your own uploads, Creative Commons,
-public-domain audiobooks, etc.).
+Only download content when you have permission from the copyright owner or
+another valid legal right to do so, and when the source service permits it.
+[YouTube's Terms](https://www.youtube.com/static?template=terms) generally
+restrict downloading except where the service or the rights holder permits it.
+You are responsible for complying with copyright law, the source website's
+terms, and the laws that apply to you.
+
+Audiobooks is an independent project. It is not affiliated with, endorsed by,
+or sponsored by YouTube or Google. YouTube is a trademark of Google LLC.
+
+- [Privacy policy](PRIVACY.md)
+- [Third-party notices and source information](THIRD_PARTY_NOTICES.md)
+- [GNU GPL v3 license](LICENSE)
+
+Copyright © 2026 John Kofdarelli. This project is licensed under the GNU General
+Public License v3.0 only. The GPL license is also compatible with the bundled
+GPL-covered youtubedl-android component.

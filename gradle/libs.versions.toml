@@ -13,6 +13,9 @@ work = "2.10.0"
 coil = "2.7.0"
 youtubedlAndroid = "0.18.1"
 coroutines = "1.9.0"
+jackson = "2.18.9"
+commonsCompress = "1.28.0"
+commonsIo = "2.22.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -38,6 +41,9 @@ coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coi
 youtubedl-library = { group = "io.github.junkfood02.youtubedl-android", name = "library", version.ref = "youtubedlAndroid" }
 youtubedl-ffmpeg = { group = "io.github.junkfood02.youtubedl-android", name = "ffmpeg", version.ref = "youtubedlAndroid" }
 kotlinx-coroutines-guava = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-guava", version.ref = "coroutines" }
+jackson-databind = { group = "com.fasterxml.jackson.core", name = "jackson-databind", version.ref = "jackson" }
+commons-compress = { group = "org.apache.commons", name = "commons-compress", version.ref = "commonsCompress" }
+commons-io = { group = "commons-io", name = "commons-io", version.ref = "commonsIo" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
