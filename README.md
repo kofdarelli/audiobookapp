@@ -1,79 +1,95 @@
-# Audiobooks — audio downloader and player for Android
+# Audiobooks for Android
 
-Paste a supported media link (or share it from another app) and Audiobooks
-downloads the audio track to your device and adds it to your local library.
+[![Build APK](https://github.com/kofdarelli/audiobookapp/actions/workflows/build.yml/badge.svg)](https://github.com/kofdarelli/audiobookapp/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/kofdarelli/audiobookapp?color=8c2f26)](https://github.com/kofdarelli/audiobookapp/releases/latest)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-1a1a1a?logo=kotlin&logoColor=white)](app/src/main/java)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-8c2f26.svg)](LICENSE)
 
-## Features
+Turn authorized media into an offline Android audiobook library with resumable playback, background controls, speed adjustment, and sleep timers.
 
-- **Download from YouTube** — powered by the bundled `yt-dlp` runtime
-  ([youtubedl-android](https://github.com/JunkFood02/youtubedl-android));
-  audio is extracted to m4a at the best available quality. Downloads run in a
-  foreground service with a progress notification, so they survive leaving the app.
-- **Remembers where you left off** — the playback position of every book is
-  checkpointed to a local Room database every 5 seconds and on every
-  pause/stop, and playback always resumes from the saved position.
-- **Background playback** — a Media3 `MediaSessionService` keeps playing with
-  the screen off or the app in the background, with full media-notification
-  controls (play/pause, skip ±) and Bluetooth/headset button support.
-- **Playback speed** — 0.75x to 3x, remembered per book.
-- **Sleep timer** — 5 to 60 minutes, runs inside the playback service.
-- **Skip buttons** — rewind 10s / forward 30s (also from the notification).
-- **Share-to-download** — share a video from the YouTube app to start a download.
-- Library with cover art, progress bars, time remaining, and finished markers.
+[**Download the latest signed APK →**](https://github.com/kofdarelli/audiobookapp/releases/latest)
 
-## Download
+> Download content only when you have permission from the copyright owner or another valid legal right, and when the source service permits downloading.
 
-Install the latest APK from [GitHub Releases](https://github.com/kofdarelli/audiobookapp/releases/latest).
-Because the app is distributed outside an app store, Android may ask you to
-allow installation from your browser or file manager. Verify the SHA-256 digest
-shown in the release notes before installing.
+## Highlights
 
-## Building
-
-Requires JDK 17+ and the Android SDK (compileSdk 35).
-
-```bash
-./gradlew assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
-```
-
-Release builds require a local `keystore.properties` file containing
-`storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. Keystores and
-credentials are ignored by Git. The **Build APK** workflow compiles a debug APK
-as a CI artifact on every push; official release APKs are separately signed.
+- **Link-to-library downloads** — paste a supported link or share it from another Android application.
+- **Reliable progress** — playback position is checkpointed every five seconds and on pause or stop.
+- **Background playback** — Media3 provides a media session, notification controls, screen-off playback, and headset controls.
+- **Per-book speed** — choose 0.75× through 3× and retain the selection for each title.
+- **Sleep timer** — stop playback automatically after 5–60 minutes.
+- **Audiobook-friendly seeking** — rewind 10 seconds or advance 30 seconds from the player and notification.
+- **Local library** — cover art, progress bars, remaining time, and finished markers stay on the device.
 
 ## Architecture
 
-| Layer | Tech |
-|---|---|
-| UI | Jetpack Compose (Material 3), Navigation Compose |
-| Playback | Media3 ExoPlayer + `MediaSessionService` |
-| Downloads | WorkManager `CoroutineWorker` + youtubedl-android (yt-dlp) + ffmpeg |
-| Storage | Room (`audiobooks.db`), audio files in app-private external storage |
+```mermaid
+flowchart LR
+    L[Shared or pasted link] --> W[WorkManager download]
+    W --> Y[yt-dlp and ffmpeg]
+    Y --> F[App-private audio file]
+    F --> R[(Room library)]
+    R --> P[Media3 playback service]
+    P --> U[Compose library and player]
+    P --> N[Media notification and headset controls]
+```
 
-Key classes:
+| Layer | Implementation |
+| --- | --- |
+| Interface | Jetpack Compose with Material 3 and Navigation Compose |
+| Playback | Media3 ExoPlayer and `MediaSessionService` |
+| Downloads | WorkManager, youtubedl-android, yt-dlp, and ffmpeg |
+| Persistence | Room database and app-private external storage |
 
-- `playback/PlaybackService` — background playback, position/speed persistence, sleep timer.
-- `download/DownloadWorker` — fetches video info, downloads + converts audio, inserts the book.
-- `data/Audiobook` — one row per book: file path, duration, **positionMs**, playback speed, finished flag.
-- `ui/LibraryScreen`, `ui/PlayerScreen` — the two screens.
+## Install
 
-## Legal and privacy
+1. Download the APK and SHA-256 digest from the [latest release](https://github.com/kofdarelli/audiobookapp/releases/latest).
+2. Verify the digest against the value in the release notes.
+3. Allow installation from the browser or file manager when Android requests it.
+4. Open Audiobooks and paste or share a link you are legally permitted to save.
 
-Only download content when you have permission from the copyright owner or
-another valid legal right to do so, and when the source service permits it.
-[YouTube's Terms](https://www.youtube.com/static?template=terms) generally
-restrict downloading except where the service or the rights holder permits it.
-You are responsible for complying with copyright law, the source website's
-terms, and the laws that apply to you.
+The project is distributed outside an app store. Android may therefore describe it as an unknown-source installation.
 
-Audiobooks is an independent project. It is not affiliated with, endorsed by,
-or sponsored by YouTube or Google. YouTube is a trademark of Google LLC.
+## Build from source
 
-- [Privacy policy](PRIVACY.md)
-- [Third-party notices and source information](THIRD_PARTY_NOTICES.md)
-- [GNU GPL v3 license](LICENSE)
+You need JDK 17 and an Android SDK capable of compiling API 35.
 
-Copyright © 2026 John Kofdarelli. This project is licensed under the GNU General
-Public License v3.0 only. The GPL license is also compatible with the bundled
-GPL-covered youtubedl-android component.
+```bash
+git clone https://github.com/kofdarelli/audiobookapp.git
+cd audiobookapp
+./gradlew assembleDebug
+```
+
+The debug APK is written to:
+
+```text
+app/build/outputs/apk/debug/app-debug.apk
+```
+
+The **Build APK** workflow compiles a debug artifact for every push and pull request. Official release APKs are separately signed. Local release builds require an ignored `keystore.properties` file containing the signing configuration; never commit a keystore or its credentials.
+
+## Important components
+
+- `playback/PlaybackService` owns background playback, speed, sleep timers, and progress persistence.
+- `playback/PlayerConnection` exposes service state to the Compose interface.
+- `download/DownloadWorker` retrieves metadata, downloads and converts audio, then inserts the library record.
+- `data/Audiobook` stores the file, duration, position, speed, and completion state.
+- `ui/LibraryScreen` and `ui/PlayerScreen` implement the primary user experience.
+
+## Privacy
+
+Library metadata and downloaded audio are stored locally in the application's private storage. The application needs network access to retrieve source metadata and media. It does not provide a hosted account or synchronize the library to a project-operated server.
+
+Read the full [privacy policy](PRIVACY.md).
+
+## Legal use
+
+[YouTube's Terms](https://www.youtube.com/static?template=terms) generally restrict downloading except where the service or rights holder permits it. You are responsible for complying with copyright law, source-service terms, and the laws that apply to you.
+
+Audiobooks is independent and is not affiliated with, endorsed by, or sponsored by YouTube or Google. YouTube is a trademark of Google LLC.
+
+See [third-party notices](THIRD_PARTY_NOTICES.md) for bundled component licenses and source information. The project is licensed under the [GNU General Public License v3.0 only](LICENSE), consistent with the bundled GPL-covered youtubedl-android component.
+
+## Contributing and security
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Report vulnerabilities privately through [SECURITY.md](SECURITY.md).
