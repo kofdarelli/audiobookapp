@@ -21,6 +21,18 @@ Turn authorized media into an offline Android audiobook library with resumable p
 - **Audiobook-friendly seeking** — rewind 10 seconds or advance 30 seconds from the player and notification.
 - **Local library** — cover art, progress bars, remaining time, and finished markers stay on the device.
 
+## App tour
+
+| Library and player | Shared-link download |
+| --- | --- |
+| ![Two Samsung Galaxy S24 phones showing the audiobook player and local library](docs/images/library-and-player.png) | ![Samsung Galaxy S24 showing an audiobook download prepared from a shared YouTube link](docs/images/shared-link-download.png) |
+| Save authorized recordings locally, resume from the exact position, and keep playback controls close at hand. | Share or paste a link and follow the WorkManager download before the finished book joins the local library. |
+
+| Per-book playback speed | Sleep timer |
+| --- | --- |
+| ![Samsung Galaxy S24 showing the per-book playback speed dialog](docs/images/playback-speed.png) | ![Two Samsung Galaxy S24 phones showing sleep-timer setup and an active countdown](docs/images/sleep-timer.png) |
+| Store a playback speed from 0.75× to 3× for each book. | Set a 5–60 minute timer and see the active countdown while the playback service manages it. |
+
 ## Architecture
 
 ```mermaid
